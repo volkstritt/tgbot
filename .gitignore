@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# Исходные выгрузки «Альфа-Курса» публиковать нельзя
+db/backup/*
+!db/backup/.gitkeep
+*.backup
+*.dump
+*.log
+*.tmp
+*.temp

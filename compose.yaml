@@ -1,0 +1,43 @@
+# Запуск: docker compose up --build -d
+# Перед первым запуском положите бэкап в db/database/ и заполните .env (см. README).
+services:
+  db:
+    # Нужен именно PostgreSQL 17: бэкап сделан pg_dump 17, pg_restore 16 его не читает.
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-courses_for_bu}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте POSTGRES_PASSWORD в .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data          # данные переживают перезапуск контейнеров
+      - ./db/database:/backup:ro                 # alfa_course_hackathon.backup лежит здесь
+      - ./db/init:/docker-entrypoint-initdb.d:ro # восстановление бэкапа при первом старте
+    ports:
+      - "127.0.0.1:${DB_PUBLISH_PORT:-5432}:5432"
+    healthcheck:
+      # По TCP база отвечает только после завершения init-скриптов, то есть после восстановления бэкапа.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-courses_for_bu}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_POOL_MIN: "1"
+      DB_POOL_MAX: "8"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

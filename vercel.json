@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "asgi.py": {
+      "maxDuration": 300
+    }
+  },
+  "crons": [
+    {
+      "path": "/cron/daily",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

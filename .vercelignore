@@ -1,0 +1,12 @@
+.venv
+venv
+.env
+.git
+.pytest_cache
+__pycache__
+db/database
+db/backup
+tests
+**/*.backup
+**/*.dump
+*.md
